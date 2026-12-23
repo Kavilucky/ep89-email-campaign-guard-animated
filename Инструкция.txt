@@ -1,0 +1,13 @@
+ШЛЮЗ РАССЫЛКИ: ПРОВЕРКА ПЕРЕД ОТПРАВКОЙ — ЭП. 89
+
+1. На отдельном тестовом VPS с Docker Compose и Python 3 распакуйте комплект. python3 init_env.py создаст секреты и учебный config.json, затем docker compose config --quiet и docker compose up -d --build.
+2. Демонстрация: docker compose exec guard-api python ctl.py check campaign_broken.json (BLOCKED), затем check campaign_fixed.json, approve demo-fixed <check_id>, tick. Через 10 минут ещё один tick. По умолчанию MAIL_MODE=dry-run, письма не отправляются.
+3. Свои данные: прайс и разрешённые домены в config.json, черновик по образцу campaign_fixed.json. Письмо получают только адреса с consent=true. n8n: импорт campaign_guard_n8n.json и HTTP Header Auth. Telegram, Ollama и SMTP: шаги в QUICKSTART.md.
+4. 39 локальных тестов прошли, n8n validator 0 ошибок. Живые Docker, PostgreSQL, SMTP, Telegram, Ollama и VPS ещё не прогонялись. Ссылки открываются HTTP-запросом без cookie и без JavaScript. Сверяются только суммы в рублях. Поздние возвраты писем сообщайте командой bounce. Доставленное письмо отозвать нельзя. Согласие получателей и законность рассылки на вашей стороне. Потери 25 000–90 000 ₽ — оценка, пример.
+5. Решение об отправке принимает человек, модель только подсказывает. Cloudflare Tunnel для отдельной защищённой админки необязателен. Резервные копии PostgreSQL, n8n и настроек по правилу 3-2-1. Не публикуйте .env.
+
+ИСХОДНИКИ
+https://github.com/Kavilucky/ep89-email-campaign-guard-animated
+
+Канал @ByteAutomate_AI. Вопросы и внедрение под ключ: @konstantin_100.
+VPS: https://timeweb.cloud/r/nf413716 (партнёрская ссылка: автор получает вознаграждение; условия проверяйте при заказе).

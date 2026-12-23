@@ -1,0 +1,97 @@
+{
+  "campaign_id": "demo-fixed",
+  "subject": "Скидка на товар B (пример)",
+  "body": "Здравствуйте! Товар B по цене 4 500 ₽ до конца недели. Успейте получить скидку.\nПодробности: http://demo-source:8090/sale\nОтписаться можно ответным письмом.",
+  "items": [
+    {
+      "sku": "B",
+      "price": "4500"
+    }
+  ],
+  "recipients": [
+    {
+      "email": "client001@example.com",
+      "consent": true
+    },
+    {
+      "email": "client002@example.com",
+      "consent": true
+    },
+    {
+      "email": "client003@example.com",
+      "consent": true
+    },
+    {
+      "email": "client004@example.com",
+      "consent": true
+    },
+    {
+      "email": "client005@example.com",
+      "consent": true
+    },
+    {
+      "email": "client006@example.com",
+      "consent": true
+    },
+    {
+      "email": "client007@example.com",
+      "consent": true
+    },
+    {
+      "email": "client008@example.com",
+      "consent": true
+    },
+    {
+      "email": "client009@example.com",
+      "consent": true
+    },
+    {
+      "email": "client010@example.com",
+      "consent": true
+    },
+    {
+      "email": "client011@example.com",
+      "consent": true
+    },
+    {
+      "email": "client012@example.com",
+      "consent": true
+    },
+    {
+      "email": "client013@example.com",
+      "consent": true
+    },
+    {
+      "email": "client014@example.com",
+      "consent": true
+    },
+    {
+      "email": "client015@example.com",
+      "consent": true
+    },
+    {
+      "email": "client016@example.com",
+      "consent": true
+    },
+    {
+      "email": "client017@example.com",
+      "consent": true
+    },
+    {
+      "email": "client018@example.com",
+      "consent": true
+    },
+    {
+      "email": "client019@example.com",
+      "consent": true
+    },
+    {
+      "email": "client020@example.com",
+      "consent": true
+    },
+    {
+      "email": "no-consent@example.com",
+      "consent": false
+    }
+  ]
+}

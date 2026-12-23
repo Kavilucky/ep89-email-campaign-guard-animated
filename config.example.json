@@ -1,0 +1,7 @@
+{
+  "pricelist": { "A": "2990", "B": "4500", "C": "1200" },
+  "allowed_hosts": ["demo-source"],
+  "pilot_percent": 5,
+  "wait_seconds": 600,
+  "batch": 50
+}

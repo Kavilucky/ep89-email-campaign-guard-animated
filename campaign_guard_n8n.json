@@ -1,0 +1,17 @@
+{
+ "name": "Шлюз рассылки: проверка и порции",
+ "active": false,
+ "nodes": [
+  {"parameters": {"rule": {"interval": [{"field": "minutes", "minutesInterval": 1}]}}, "id": "n1", "name": "Каждую минуту", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [0, 0]},
+  {"parameters": {"method": "POST", "url": "http://guard-api:8080/tick", "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth", "options": {"timeout": 240000}}, "id": "n2", "name": "Следующий шаг отправки", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [320, 0]},
+  {"parameters": {}, "id": "n3", "name": "Проверить черновик", "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1, "position": [0, 240]},
+  {"parameters": {"mode": "raw", "jsonOutput": "{\n  \"campaign_id\": \"my-campaign\",\n  \"subject\": \"Тема письма\",\n  \"body\": \"Текст с ценой 4 500 ₽ и ссылкой http://demo-source:8090/sale\",\n  \"items\": [{\"sku\": \"B\", \"price\": \"4500\"}],\n  \"recipients\": [{\"email\": \"client@example.com\", \"consent\": true}]\n}", "options": {}}, "id": "n4", "name": "Черновик кампании", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [320, 240]},
+  {"parameters": {"method": "POST", "url": "http://guard-api:8080/check", "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth", "sendBody": true, "specifyBody": "json", "jsonBody": "={{ JSON.stringify($json) }}", "options": {"timeout": 240000}}, "id": "n5", "name": "Проверка Python", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [640, 240]}
+ ],
+ "connections": {
+  "Каждую минуту": {"main": [[{"node": "Следующий шаг отправки", "type": "main", "index": 0}]]},
+  "Проверить черновик": {"main": [[{"node": "Черновик кампании", "type": "main", "index": 0}]]},
+  "Черновик кампании": {"main": [[{"node": "Проверка Python", "type": "main", "index": 0}]]}
+ },
+ "settings": {"executionOrder": "v1"}
+}

@@ -1,0 +1,74 @@
+name: campaign-guard
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: campaign_guard
+      POSTGRES_USER: campaign_guard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campaign_guard -d campaign_guard"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+  guard-api:
+    build: .
+    environment:
+      PGHOST: db
+      PGDATABASE: campaign_guard
+      PGUSER: campaign_guard
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      GUARD_API_TOKEN: ${GUARD_API_TOKEN:?set GUARD_API_TOKEN}
+      CONFIG_FILE: /app/config.json
+      MAIL_MODE: ${MAIL_MODE:-dry-run}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      UNSUBSCRIBE_MAILTO: ${UNSUBSCRIBE_MAILTO:-}
+      OLLAMA_URL: ${OLLAMA_URL:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      TELEGRAM_APPROVER_ID: ${TELEGRAM_APPROVER_ID:-}
+    volumes:
+      - ./config.json:/app/config.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  demo-source:
+    build: .
+    command: ["python", "demo_source.py"]
+    restart: unless-stopped
+  ollama:
+    image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
+    profiles: ["llm"]
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+  n8n:
+    image: ${N8N_IMAGE:-docker.n8n.io/n8nio/n8n:latest}
+    environment:
+      N8N_HOST: localhost
+      N8N_PROTOCOL: http
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?set N8N_ENCRYPTION_KEY}
+      GENERIC_TIMEZONE: ${N8N_TIMEZONE:-Europe/Moscow}
+      TZ: ${N8N_TIMEZONE:-Europe/Moscow}
+    ports: ["127.0.0.1:5678:5678"]
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      - guard-api
+    restart: unless-stopped
+volumes:
+  pg_data:
+  n8n_data:
+  ollama_data:
